@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CostCraft - Ingredient &amp; Pricing Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <meta name="theme-color" content="#2E7D7A">
+    <meta name="description" content="Mobile ingredient and pricing manager for food businesses">
+    <link rel="manifest" href="data:application/json;charset=utf-8,{'name':'CostCraft','short_name':'CostCraft','theme_color':'#2E7D7A','background_color':'#ffffff','display':'standalone','start_url':'./','icons':[]}">
+</head>
+<body>
+    <!-- App Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <h1 class="app-title">
+                <i class="fas fa-utensils"></i>
+                CostCraft
+            </h1>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main App Content -->
+    <main class="app-main">
+        <!-- Materials Tab -->
+        <div id="materials-tab" class="tab-content active">
+            <div class="tab-header">
+                <h2>Raw Materials</h2>
+                <button class="search-toggle" id="searchToggle">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="search-container" id="searchContainer">
+                <input type="text" id="materialSearch" placeholder="Search materials..." class="search-input">
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="summary-content">
+                        <span class="summary-value" id="totalMaterials">0</span>
+                        <span class="summary-label">Materials</span>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="summary-content">
+                        <span class="summary-value" id="totalValue">$0.00</span>
+                        <span class="summary-label">Inventory Value</span>
+                    </div>
+                </div>
+                <div class="summary-card warning">
+                    <div class="summary-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="summary-content">
+                        <span class="summary-value" id="lowStockCount">0</span>
+                        <span class="summary-label">Low Stock</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Materials List -->
+            <div class="materials-list" id="materialsList">
+                <!-- Materials will be dynamically inserted here -->
+            </div>
+
+            <!-- Floating Action Button -->
+            <button class="fab" id="addMaterialFab" aria-label="Add Material">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+
+        <!-- HPP Tab -->
+        <div id="hpp-tab" class="tab-content">
+            <div class="tab-header">
+                <h2>HPP Calculator</h2>
+                <button class="btn btn--secondary btn--sm" id="clearHPP">Clear</button>
+            </div>
+
+            <!-- Material Selector -->
+            <div class="card">
+                <div class="card__header">
+                    <h3>Select Materials</h3>
+                </div>
+                <div class="card__body">
+                    <div class="material-selector" id="materialSelector">
+                        <!-- Material checkboxes will be inserted here -->
+                    </div>
+                    <div class="materials-cost">
+                        <strong>Materials Subtotal: <span id="materialsSubtotal">$0.00</span></strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overhead Costs -->
+            <div class="card">
+                <div class="card__header">
+                    <h3>Overhead Costs</h3>
+                </div>
+                <div class="card__body">
+                    <div class="form-group">
+                        <label class="form-label">Labor Cost</label>
+                        <input type="number" id="laborCost" class="form-control" placeholder="Hourly rate × hours" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Packaging Cost</label>
+                        <input type="number" id="packagingCost" class="form-control" placeholder="Boxes, bags, labels" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Utility Cost</label>
+                        <input type="number" id="utilityCost" class="form-control" placeholder="Gas, electricity" step="0.01" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- HPP Results -->
+            <div class="card hpp-results">
+                <div class="card__body">
+                    <div class="hpp-breakdown">
+                        <div class="hpp-line">
+                            <span>Materials Cost:</span>
+                            <span id="hppMaterialsCost">$0.00</span>
+                        </div>
+                        <div class="hpp-line">
+                            <span>Labor Cost:</span>
+                            <span id="hppLaborCost">$0.00</span>
+                        </div>
+                        <div class="hpp-line">
+                            <span>Packaging Cost:</span>
+                            <span id="hppPackagingCost">$0.00</span>
+                        </div>
+                        <div class="hpp-line">
+                            <span>Utility Cost:</span>
+                            <span id="hppUtilityCost">$0.00</span>
+                        </div>
+                        <hr>
+                        <div class="hpp-total">
+                            <span><strong>Total HPP:</strong></span>
+                            <span id="totalHPP"><strong>$0.00</strong></span>
+                        </div>
+                    </div>
+                    <button class="btn btn--primary btn--full-width" id="saveHPP">
+                        <i class="fas fa-save"></i> Save HPP
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calculator Tab -->
+        <div id="calculator-tab" class="tab-content">
+            <div class="tab-header">
+                <h2>Price Calculator</h2>
+                <div class="mode-toggle">
+                    <button class="mode-btn active" data-mode="margin">Margin</button>
+                    <button class="mode-btn" data-mode="markup">Markup</button>
+                </div>
+            </div>
+
+            <!-- HPP Input -->
+            <div class="card">
+                <div class="card__header">
+                    <h3>Cost Price (HPP)</h3>
+                </div>
+                <div class="card__body">
+                    <div class="form-group">
+                        <label class="form-label">HPP per Unit</label>
+                        <input type="number" id="calcHPP" class="form-control" placeholder="Enter HPP" step="0.01" min="0">
+                    </div>
+                    <button class="btn btn--secondary btn--sm" id="importHPP">
+                        <i class="fas fa-download"></i> Import Last HPP
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pricing Settings -->
+            <div class="card">
+                <div class="card__header">
+                    <h3 id="pricingModeTitle">Margin Settings</h3>
+                </div>
+                <div class="card__body">
+                    <!-- Preset Buttons -->
+                    <div class="preset-buttons">
+                        <button class="preset-btn" data-value="40">Conservative (40%)</button>
+                        <button class="preset-btn" data-value="50">Standard (50%)</button>
+                        <button class="preset-btn" data-value="60">Premium (60%)</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" id="percentageLabel">Margin Percentage</label>
+                        <input type="number" id="percentage" class="form-control" placeholder="Enter percentage" step="0.1" min="0" max="100">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Tax Rate (%)</label>
+                        <input type="number" id="taxRate" class="form-control" placeholder="Enter tax rate" step="0.1" min="0" max="100">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Card -->
+            <div class="card results-card">
+                <div class="card__body">
+                    <div class="result-item">
+                        <span class="result-label">Selling Price:</span>
+                        <span class="result-value" id="sellingPrice">$0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Profit:</span>
+                        <span class="result-value" id="profitAmount">$0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Profit Margin:</span>
+                        <span class="result-value profit-percentage" id="profitPercentage">0%</span>
+                    </div>
+                    
+                    <div class="result-actions">
+                        <button class="btn btn--primary" id="saveCalculation">
+                            <i class="fas fa-save"></i> Save
+                        </button>
+                        <button class="btn btn--secondary" id="shareCalculation">
+                            <i class="fas fa-share"></i> Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-tab="materials">
+            <i class="fas fa-boxes"></i>
+            <span>Materials</span>
+        </button>
+        <button class="nav-item" data-tab="hpp">
+            <i class="fas fa-balance-scale"></i>
+            <span>HPP</span>
+        </button>
+        <button class="nav-item" data-tab="calculator">
+            <i class="fas fa-calculator"></i>
+            <span>Calculator</span>
+        </button>
+    </nav>
+
+    <!-- Modal for Add/Edit Material -->
+    <div class="modal-overlay" id="materialModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Material</h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="materialForm">
+                    <div class="form-group">
+                        <label class="form-label">Material Name</label>
+                        <input type="text" id="materialName" class="form-control" placeholder="Enter material name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Weight (kg)</label>
+                        <input type="number" id="materialWeight" class="form-control" placeholder="Enter weight" step="0.1" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Unit Price ($)</label>
+                        <input type="number" id="materialPrice" class="form-control" placeholder="Enter unit price" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn--secondary" id="cancelModal">Cancel</button>
+                        <button type="submit" class="btn btn--primary" id="saveMaterial">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i class="toast-icon fas fa-check-circle"></i>
+            <span class="toast-message">Action completed successfully!</span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
